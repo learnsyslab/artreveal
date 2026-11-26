@@ -1,0 +1,110 @@
+[
+ {
+  "id": "dishwasher",
+  "title": "Dishwasher",
+  "source": "RevealBench",
+  "revealed": 2
+ },
+ {
+  "id": "dishwasher-racks",
+  "title": "Dishwasher",
+  "source": "RevealBench",
+  "revealed": 3
+ },
+ {
+  "id": "microwave",
+  "title": "Microwave",
+  "source": "RevealBench",
+  "revealed": 1
+ },
+ {
+  "id": "oven-krakow",
+  "title": "Oven",
+  "source": "RevealBench",
+  "revealed": 2
+ },
+ {
+  "id": "oven-tray",
+  "title": "Oven",
+  "source": "RevealBench",
+  "revealed": 2
+ },
+ {
+  "id": "fridge",
+  "title": "Refrigerator",
+  "source": "RevealBench",
+  "revealed": 2
+ },
+ {
+  "id": "chest",
+  "title": "Chest of drawers",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "nightstand",
+  "title": "Nightstand",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "vanity",
+  "title": "Vanity unit",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "drawer-cabinet",
+  "title": "Tall drawer cabinet",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "shelf-cabinet",
+  "title": "Tall cabinet",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "desk",
+  "title": "Desk",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "armoire",
+  "title": "Armoire",
+  "source": "RevealBench",
+  "revealed": 0
+ },
+ {
+  "id": "real-oven",
+  "title": "Oven",
+  "source": "Real",
+  "revealed": 2
+ },
+ {
+  "id": "real-sliding",
+  "title": "Sliding-door cabinet",
+  "source": "Real",
+  "revealed": 0
+ },
+ {
+  "id": "real-pedestal",
+  "title": "Drawer pedestal",
+  "source": "Real",
+  "revealed": 0
+ },
+ {
+  "id": "real-shoe",
+  "title": "Shoe cabinet",
+  "source": "Real",
+  "revealed": 0
+ },
+ {
+  "id": "robot-oven",
+  "title": "Oven, opened by a robot",
+  "source": "Real",
+  "revealed": 1
+ }
+]
