@@ -1,0 +1,12 @@
+TARGET object: {description} ({object}). The first image is the clean rest photo; the next images show the
+instances an open-vocabulary segmenter found, one image per concept, each instance tinted and labelled with its ID.
+Label EVERY ID ({ids}) on its own line as `<ID>: <LABEL>` with LABEL one of
+  PART    - one whole movable part on the OUTSIDE of the TARGET (a door with its frame, a drawer front, a lid, a knob); things seen
+            through a glass window or inside are SKIP; not a piece of a part (only the glass
+            window, only the handle) and not two parts together; if several instances show the same part, choose the most
+            complete one as PART and SKIP the others
+  OBJECT  - exactly the whole TARGET object and nothing more (no neighbouring furniture, no items on it)
+  FIXED   - a fixed piece of the TARGET (side panel, top, frame, fixed shelf)
+  FOREIGN - anything that is not the TARGET: neighbouring furniture or its doors, items on or against it, room doors, walls, floor
+  SKIP    - duplicates another ID, a fragment, or covers several things at once (e.g. the target plus its neighbour)
+Then one last line `MOVABLE PARTS OF THE TARGET VISIBLE: <n>`.

@@ -1,0 +1,18 @@
+The photo shows an articulated object (furniture or appliance) at rest. Name things with short phrases that an
+open-vocabulary segmenter understands.
+For a BUILT-IN appliance (an oven, dishwasher, fridge or microwave built into kitchen units or a wall), THIS object is the
+appliance only: the doors, drawers, fronts and panels of the units around, above or below it are not its parts and not part of
+its description; list them under clutter (e.g. 'white kitchen drawer below the oven').
+Answer with ONE JSON object and nothing else:
+{"object": "<the object's category noun, e.g. cabinet, oven, microwave, dresser>",
+ "description": "<one sentence that singles out THIS object in the photo, e.g. white two-door cabinet, the right one of two>",
+ "parts": ["<phrase for each kind of part of THIS object that moves on its own and is visible in the photo, naming the object and
+            its look, e.g. 'white oven door with handle', 'microwave door', 'cabinet door', 'drawer'; describe the WHOLE part, never a
+            piece of it such as its glass window or handle>"],
+ "part_nouns": ["<the plain noun of each of those parts, e.g. door, drawer, knob, lid>"],
+ "mounted": ["<noun for each fixture permanently mounted ON the object that belongs to it, e.g. vessel sink, tap, hob, extractor
+             hood; [] if none>"],
+ "fixed": ["<short noun for each large FIXED piece of the object visible in the photo, e.g. countertop, oven frame, cabinet side
+            panel; at most 2>"],
+ "clutter": ["<noun for each of the (at most 6) largest things on, against or right next to the object that are not part of it and
+             not mounted on it, e.g. cardboard box, lamp, cabinet (a neighbouring one), cart>"]}
