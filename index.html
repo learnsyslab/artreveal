@@ -26,6 +26,7 @@
   <script type="module" src="static/js/gallery3d.js?v=20261128m"></script>
   <script type="module" src="static/js/runtime.js?v=20261128m"></script>
   <script defer src="static/js/reveal.js?v=20261128m"></script>
+  <script type="module" src="https://gradio.s3-us-west-2.amazonaws.com/6.32.0/gradio.js"></script>
 </head>
 
 <body>
@@ -71,6 +72,13 @@
                     class="external-link button is-normal is-rounded is-dark">
                     <span class="icon"><i class="fab fa-github"></i></span>
                     <span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://huggingface.co/spaces/yunjinli/artreveal" target="_blank"
+                    class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">🤗</span>
+                    <span>HF Demo</span>
                   </a>
                 </span>
                 <!-- TODO: arXiv abstract page -->
@@ -278,6 +286,17 @@
             loading.
           </p>
         </div>
+      </div>
+    </section>
+    <section class="p3d-section demo-section" id="demo">
+      <div class="p3d-wrap">
+        <h2 class="p3d-h">Try it.</h2>
+        <p class="p3d-lede">Upload a photo of an object with its parts closed, click on each door, drawer or flap, and
+          generate. Then drag the parts open in the viewer. Generation takes about a minute.</p>
+        <gradio-app src="https://yunjinli-artreveal.hf.space" eager="false"></gradio-app>
+        <p class="rt-note">Runs on a shared Hugging Face GPU with a daily quota per visitor;
+          <a href="https://huggingface.co/login" target="_blank">logging in to Hugging Face</a> gives more runs.
+          Or open the demo <a href="https://huggingface.co/spaces/yunjinli/artreveal" target="_blank">on Hugging Face</a>.</p>
       </div>
     </section>
   </main>
