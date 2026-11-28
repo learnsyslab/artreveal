@@ -7,8 +7,11 @@ photo with part masks, and updates it when a later photo reveals new structure. 
 
 ## Installation
 
-Linux x86-64, an NVIDIA GPU with 24 GB or more, and the CUDA 12.8 toolkit (`CUDA_HOME` in `pixi.toml` points at
-`/usr/local/cuda-12.8`, change it to your CUDA path). With [pixi](https://pixi.sh):
+- OS: Linux x86-64
+- GPU: NVIDIA GPU with 24 GB or more
+- CUDA 12.8 toolkit (`CUDA_HOME` in `pixi.toml` points at `/usr/local/cuda-12.8`, change it to your CUDA path)
+
+Install with [pixi](https://pixi.sh):
 
 ```bash
 pixi install -a        # all environments of pixi.toml
@@ -19,25 +22,17 @@ pixi run setup         # once: compiles flash-attn, nvdiffrast, utils3d, diffoct
 
 ```bash
 pixi run artreveal photo.jpg --out out/     # part masks -> articulated asset -> URDF
-pixi run artreveal photo.jpg --out out/ --part 410,620 --part 300,1100,900,1250   # masks from SAM2 prompts
 pixi run artreveal cond.npz  --out out/     # with your own part masks
 pixi run artreveal out/                     # continue, or redo what changed (--redo masks|generate|urdf|all)
 ```
 
-Every stage is skipped when its inputs did not change since it last ran (`out/stages.json`): changing the photo reruns
-everything, changing the seed only the generation. Check `out/masks/overview.png` when masks are new. Wrong masks are
-the most common failure on real photos (`--check-masks` stops after them). The lower-level command for scripts is
-`pixi run inference generate --model <model> --image cond.npz --out out/`.
+- Check `out/masks/overview.png` once the part masks are made. Wrong masks are the most common failure on real
+  photos, and `--check-masks` stops right after them.
+- The input `cond.npz` holds the photo `rgb` (H, W, 3) uint8, the part masks `masks` (P, H, W) bool (part 0 the body),
+  `object_mask` (H, W) bool and `has_objmask` (`artreveal/pipelines/inputs.py`). The part-mask tools below write it.
+- The lower-level command for scripts is `pixi run inference generate --model <model> --image cond.npz --out out/`.
 
-`--model` takes a Hugging Face repository or a local folder with `config.json` and the weights it names.
-
-| Model | Trained on |
-|---|---|
-| `yunjinli/artreveal-rest-state-model` (default) | PartNet-Mobility and RevealTrain (rest-state photos) |
-
-The input `cond.npz` holds the photo `rgb` (H, W, 3) uint8, the part masks `masks` (P, H, W) bool (part 0 the body),
-`object_mask` (H, W) bool and `has_objmask` (`artreveal/pipelines/inputs.py`). The part-mask tools below write it.
-The output is
+Outputs:
 
 ```
 out/A/part<id>.glb          one textured mesh per part (grid frame, glTF y-up)
@@ -51,17 +46,24 @@ out/view.html               the asset in the browser: drag a part to open it on 
 `view.html` is one file with the meshes embedded, so it can be opened anywhere and shared. `--view` opens it when the
 run finishes, and `pixi run artreveal out/ --view` reopens an earlier result.
 
-Faster export (optional): with [CuMesh](https://github.com/JeffreyXiang/CuMesh) installed, the mesh simplification
-and the UV unwrap of the GLB export run on the GPU (about 5x faster). `pixi run artreveal` uses it when it is installed,
-`inference.py` with `--cumesh`. Separately, `--bake_steps 500` shortens the texture bake (default 2500). CuMesh is built
-against the environment's PyTorch, for your GPU (`TORCH_CUDA_ARCH_LIST`, e.g. `12.0` for an RTX 50xx, `8.9` for an
-RTX 40xx):
+### Faster export (optional)
+
+With [CuMesh](https://github.com/JeffreyXiang/CuMesh) installed, the mesh simplification and the UV unwrap of the GLB
+export run on the GPU (about 5x faster). `pixi run artreveal` uses it when it is installed, `inference.py` with
+`--cumesh`. Separately, `--bake_steps 500` shortens the texture bake (default 2500). CuMesh is built against the
+environment's PyTorch, for your GPU (`TORCH_CUDA_ARCH_LIST`, e.g. `12.0` for an RTX 50xx, `8.9` for an RTX 40xx):
 
 ```bash
 git clone --recursive https://github.com/JeffreyXiang/CuMesh.git && cd CuMesh
 CUDA_HOME=/usr/local/cuda-12.8 TORCH_CUDA_ARCH_LIST=12.0 MAX_JOBS=4 \
     <artreveal>/.pixi/envs/default/bin/pip install . --no-build-isolation --no-deps
 ```
+
+## Released models
+
+| Model | Trained on |
+|---|---|
+| [`yunjinli/artreveal-rest-state-model`](https://huggingface.co/yunjinli/artreveal-rest-state-model) (default) | PartNet-Mobility and RevealTrain (rest-state generation only) |
 
 ## Part masks
 
