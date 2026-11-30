@@ -364,3 +364,6 @@
   .qc-pt.is-pulse .qc-ring, .rc-chart.is-swept .rc-row.is-ours .rc-fill::after { animation: none; }
 }
 .qc-lab, .qc-front-t { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+
+.bib { text-align: left; background: var(--band); color: var(--ink); border-radius: 10px; padding: 1.2rem 1.4rem;
+       font-size: 0.8rem; line-height: 1.5; overflow-x: auto; }
