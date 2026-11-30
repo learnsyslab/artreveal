@@ -1,6 +1,6 @@
 # ArtReveal: Articulated Object Generation with Progressive Updates to Newly Revealed Structure
 
-[![Project Page](https://img.shields.io/badge/Project-Page-2b6cb0)](https://learnsyslab.github.io/artreveal/) [![Code](https://img.shields.io/badge/GitHub-Code-181717?logo=github)](https://github.com/learnsyslab/artreveal) [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rest--state-ffcc4d)](https://huggingface.co/yunjinli/artreveal-rest-state-model) [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d)](https://huggingface.co/spaces/yunjinli/artreveal)
+[![Project Page](https://img.shields.io/badge/Project-Page-2b6cb0)](https://learnsyslab.github.io/artreveal/) [![arXiv](https://img.shields.io/badge/arXiv-2611.36394-b31b1b)](https://arxiv.org/abs/2611.36394) [![Code](https://img.shields.io/badge/GitHub-Code-181717?logo=github)](https://github.com/learnsyslab/artreveal) [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rest--state-ffcc4d)](https://huggingface.co/yunjinli/artreveal-rest-state-model) [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d)](https://huggingface.co/spaces/yunjinli/artreveal)
 
 ArtReveal generates an articulated 3D asset (part meshes with textures, joints with types, axes and ranges) from one
 photo with part masks, and updates it when a later photo reveals new structure. The code builds on TRELLIS.
@@ -112,6 +112,20 @@ released for non-commercial use (gated: accept its terms on its Hugging Face pag
 - [ ] Final ArtReveal checkpoint
 - [ ] Training code
 - [ ] Data processing toolkit
+
+## Citation
+
+```bibtex
+@misc{li2026artreveal,
+  title         = {ArtReveal: Articulated Object Generation with Progressive Updates to Newly Revealed Structure},
+  author        = {Jim Yun-Jin Li and Benjamin Bogenberger and Niklas Schl{\"u}ter and Angela P. Schoellig},
+  year          = {2026},
+  eprint        = {2611.36394},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2611.36394},
+}
+```
 
 ## License
 
