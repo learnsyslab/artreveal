@@ -1,9 +1,24 @@
 # ArtReveal: Articulated Object Generation with Progressive Updates to Newly Revealed Structure
 
-[![Project Page](https://img.shields.io/badge/Project-Page-2b6cb0)](https://learnsyslab.github.io/artreveal/) [![arXiv](https://img.shields.io/badge/arXiv-2611.36394-b31b1b)](https://arxiv.org/abs/2611.36394) [![Code](https://img.shields.io/badge/GitHub-Code-181717?logo=github)](https://github.com/learnsyslab/artreveal) [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rest--state-ffcc4d)](https://huggingface.co/yunjinli/artreveal-rest-state-model) [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d)](https://huggingface.co/spaces/yunjinli/artreveal)
+[![Project Page](https://img.shields.io/badge/Project-Page-2b6cb0)](https://learnsyslab.github.io/artreveal/) [![arXiv](https://img.shields.io/badge/arXiv-2611.36394-b31b1b)](https://arxiv.org/abs/2611.36394) [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rest--state-ffcc4d)](https://huggingface.co/yunjinli/artreveal-rest-state-model) [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d)](https://huggingface.co/spaces/yunjinli/artreveal)
 
 ArtReveal generates an articulated 3D asset (part meshes with textures, joints with types, axes and ranges) from one
 photo with part masks, and updates it when a later photo reveals new structure. The code builds on TRELLIS.
+
+## News
+
+- **2026-12-01** Released the PartNet-Mobility-only rest-state model [`artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only) (ArtReveal-PM in the paper).
+- **2026-11-28** Initial code release: rest-state generation and part masks, with the rest-state model [`artreveal-rest-state-model`](https://huggingface.co/yunjinli/artreveal-rest-state-model) and the [demo](https://huggingface.co/spaces/yunjinli/artreveal) on Hugging Face.
+- **2026-11-26** Paper on [arXiv](https://arxiv.org/abs/2611.36394).
+
+## TODOs
+
+- [x] Rest-state generation: inference code and the rest-state models (PartNet-Mobility and RevealTrain, and PartNet-Mobility only)
+- [x] Part masks (automatic with VLM + SAM3)
+- [ ] Progressive updates from close-up observations: inference code
+- [ ] Final ArtReveal checkpoint
+- [ ] Training code
+- [ ] Data processing toolkit
 
 ## Installation
 
@@ -14,6 +29,9 @@ photo with part masks, and updates it when a later photo reveals new structure. 
 Install with [pixi](https://pixi.sh):
 
 ```bash
+git clone https://github.com/learnsyslab/artreveal.git
+cd artreveal
+
 pixi install -a        # all environments of pixi.toml
 pixi run setup         # once: compiles flash-attn, nvdiffrast, utils3d, diffoctreerast and the Gaussian rasterizer
 ```
@@ -31,6 +49,26 @@ pixi run artreveal out/                     # continue, or redo what changed (--
 - The input `cond.npz` holds the photo `rgb` (H, W, 3) uint8, the part masks `masks` (P, H, W) bool (part 0 the body),
   `object_mask` (H, W) bool and `has_objmask` (`artreveal/pipelines/inputs.py`). The part-mask tools below write it.
 - The lower-level command for scripts is `pixi run inference generate --model <model> --image cond.npz --out out/`.
+
+### In Python
+
+```python
+from artreveal.pipelines import ArtRevealPipeline
+from artreveal.pipelines.assets import generate_asset, write_asset
+from artreveal.pipelines.inputs import load_cond_npz, build_cond_and_masks
+
+pipe = ArtRevealPipeline.from_pretrained('yunjinli/artreveal-rest-state-model')
+
+rgb, part_masks, object_mask = load_cond_npz('cond.npz')    # photo (H, W, 3), masks (P, H, W) with part 0 the body
+image, masks = build_cond_and_masks(rgb, part_masks, foreground=object_mask)
+asset = generate_asset(pipe, image, masks, seed=1)
+for part, joint in asset['joints'].items():
+    print(part, (joint or {}).get('joint_type'))             # fixed, revolute or prismatic
+
+write_asset(pipe, asset, 'out/')                              # out/A/part<id>.glb, out/A/articulation.json
+```
+
+Run it from the repository root with `pixi run python script.py`.
 
 Outputs:
 
@@ -50,13 +88,12 @@ run finishes, and `pixi run artreveal out/ --view` reopens an earlier result.
 
 With [CuMesh](https://github.com/JeffreyXiang/CuMesh) installed, the mesh simplification and the UV unwrap of the GLB
 export run on the GPU (about 5x faster). `pixi run artreveal` uses it when it is installed, `inference.py` with
-`--cumesh`. Separately, `--bake_steps 500` shortens the texture bake (default 2500). CuMesh is built against the
-environment's PyTorch, for your GPU (`TORCH_CUDA_ARCH_LIST`, e.g. `12.0` for an RTX 50xx, `8.9` for an RTX 40xx):
+`--cumesh`.
 
 ```bash
 git clone --recursive https://github.com/JeffreyXiang/CuMesh.git && cd CuMesh
 CUDA_HOME=/usr/local/cuda-12.8 TORCH_CUDA_ARCH_LIST=12.0 MAX_JOBS=4 \
-    <artreveal>/.pixi/envs/default/bin/pip install . --no-build-isolation --no-deps
+    <artreveal>/.pixi/envs/default/bin/pip install . --no-build-isolation --no-deps   # adapt CUDA_HOME and TORCH_CUDA_ARCH_LIST (12.0 = RTX 50xx, 8.9 = RTX 40xx) to your GPU
 ```
 
 ## Released models
@@ -68,23 +105,24 @@ CUDA_HOME=/usr/local/cuda-12.8 TORCH_CUDA_ARCH_LIST=12.0 MAX_JOBS=4 \
 
 Pick one with `--model`, e.g. `pixi run artreveal photo.jpg --model yunjinli/artreveal-rest-state-model-pm-only`.
 
+### Rest-state results
+
+Single-image rest-state generation on the SINGAPO test splits of PartNet-Mobility (PM, 77 objects) and ACD (135 objects, never seen in training), each rendered from two random views. Part-level dgIoU and dCD (x100, lower is better) in the rest state (RS) and averaged over articulated states (AS), from the rest-state table of the [paper](https://arxiv.org/abs/2611.36394), best in bold. The default model is not in this table.
+
+| Method | PM dgIoU RS | PM dgIoU AS | PM dCD RS | PM dCD AS | ACD dgIoU RS | ACD dgIoU AS | ACD dCD RS | ACD dCD AS |
+|---|---|---|---|---|---|---|---|---|
+| [SINGAPO](https://arxiv.org/abs/2410.16499) | 17.12 | 19.41 | 0.49 | 2.20 | 62.67 | 63.60 | 4.78 | 6.78 |
+| [Articulate-Anything](https://arxiv.org/abs/2410.13882) | 28.93 | 31.22 | 2.99 | 6.68 | 76.19 | 77.19 | 7.06 | 10.46 |
+| [PWM-ArtGen](https://arxiv.org/abs/2607.02045) | 48.58 | 49.58 | 1.88 | 4.86 | 67.29 | 68.43 | 6.20 | 7.23 |
+| [URDF-Anything+](https://arxiv.org/abs/2603.14010) | 61.38 | 62.05 | 5.63 | 11.72 | 75.05 | 75.60 | 7.75 | 11.52 |
+| [PhysX-Anything](https://arxiv.org/abs/2511.13648) | 45.53 | 46.56 | 8.98 | 14.64 | 67.90 | 68.50 | 15.63 | 24.69 |
+| [TRELLIS+Particulate](https://arxiv.org/abs/2512.11798) | 51.94 | 52.93 | 7.40 | 11.33 | 75.69 | 76.29 | 8.98 | 13.58 |
+| [SPARK](https://arxiv.org/abs/2512.01629) | 34.43 | 35.56 | 1.96 | 11.45 | 69.31 | 70.18 | 5.27 | 11.00 |
+| [PAct](https://arxiv.org/abs/2602.14965) | 18.65 | 20.53 | 0.82 | 2.82 | 44.19 | 45.91 | 2.91 | 4.51 |
+| **ArtReveal-PM** ([`artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only)) | 15.01 | **16.70** | 0.39 | 1.96 | **32.84** | **35.14** | 1.19 | 2.09 |
+| [ArtReveal](https://arxiv.org/abs/2611.36394) (full model, to be released) | **14.97** | 16.92 | **0.38** | **1.79** | 33.82 | 35.57 | **1.14** | **1.80** |
+
 ## Part masks
-
-### From your SAM2 prompts (no account needed)
-
-```bash
-pixi run artreveal photo.jpg --out out/ --part 625,90,822,690 --part 690,740 --part 880,735
-python examples/real/sam2_masks.py --image photo.jpg --out <dir> --part ...   # the masks alone
-```
-
-One `--part` per movable part (door, drawer, flap), in photo pixels: `x,y` a point on it, `x,y;x,y;-x,y` several points
-(`-` = not on the part), or `x0,y0,x1,y1` a box. SAM2 proposes three masks per prompt and keeps the one it rates best.
-`masks/prompts.png` shows all three (kept one framed), append `:k` to keep the k-th instead. The object is cut out by
-RMBG-2.0, or by a SAM2 prompt with `--object`. RMBG-2.0 is gated: accept its terms once at
-https://huggingface.co/briaai/RMBG-2.0 and log in with `hf auth login`. Everything of the object outside the parts is
-the body. Without `--part`,
-`sam2_masks.py` writes `grid.png`, the photo with pixel coordinates. SAM2 (`facebook/sam2.1-hiera-large`, Apache 2.0)
-loads through transformers.
 
 ### Automatic (VLM + SAM3)
 
@@ -103,18 +141,8 @@ from left to right. Every stage is cached in `<photo dir>/masks_auto/` (`--redo 
 | `anthropic` | the Anthropic Python SDK (`pip install anthropic`) and `ANTHROPIC_API_KEY` | `claude-opus-5-5` |
 | `codex` | the Codex CLI, logged in once (`codex login`) | the CLI's default |
 
-SAM3 runs in the `sam3` environment, with weights from the gated Hugging Face repository `facebook/sam3` (request
-access there). They download on first use, or set `$SAM3_CHECKPOINT`. RMBG-2.0 is BRIA's background-removal model,
-released for non-commercial use (gated: accept its terms on its Hugging Face page once).
-
-## Release plan
-
-- [x] Rest-state generation: inference code and the rest-state model (trained on PartNet-Mobility and RevealTrain)
-- [x] Part masks (SAM2 prompts, or automatic with VLM + SAM3)
-- [ ] Progressive updates from close-up observations: inference code
-- [ ] Final ArtReveal checkpoint
-- [ ] Training code
-- [ ] Data processing toolkit
+SAM3 ([`facebook/sam3`](https://huggingface.co/facebook/sam3)) and RMBG-2.0 ([`briaai/RMBG-2.0`](https://huggingface.co/briaai/RMBG-2.0)) are gated on Hugging Face: request access once and log in
+with `hf auth login`.
 
 ## Citation
 
@@ -133,4 +161,5 @@ released for non-commercial use (gated: accept its terms on its Hugging Face pag
 ## License
 
 The code is MIT (`LICENSE`). Third-party code and models keep their own licenses (`THIRD_PARTY_LICENSES.md`). The
-rest-state model is released under MIT (see its [model card](https://huggingface.co/yunjinli/artreveal-rest-state-model)).
+released models are under MIT (see their model cards: [default](https://huggingface.co/yunjinli/artreveal-rest-state-model),
+[PartNet-Mobility only](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only)).
