@@ -64,6 +64,9 @@ CUDA_HOME=/usr/local/cuda-12.8 TORCH_CUDA_ARCH_LIST=12.0 MAX_JOBS=4 \
 | Model | Trained on |
 |---|---|
 | [`yunjinli/artreveal-rest-state-model`](https://huggingface.co/yunjinli/artreveal-rest-state-model) (default) | PartNet-Mobility and RevealTrain (rest-state generation only) |
+| [`yunjinli/artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only) | PartNet-Mobility only, SINGAPO split (ArtReveal-PM in the paper, for comparisons with methods trained on the same data) |
+
+Pick one with `--model`, e.g. `pixi run artreveal photo.jpg --model yunjinli/artreveal-rest-state-model-pm-only`.
 
 ## Part masks
 
