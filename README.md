@@ -147,14 +147,11 @@ with `hf auth login`.
 ## Citation
 
 ```bibtex
-@misc{li2026artreveal,
-  title         = {ArtReveal: Articulated Object Generation with Progressive Updates to Newly Revealed Structure},
-  author        = {Jim Yun-Jin Li and Benjamin Bogenberger and Niklas Schl{\"u}ter and Angela P. Schoellig},
-  year          = {2026},
-  eprint        = {2611.36394},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
-  url           = {https://arxiv.org/abs/2611.36394},
+@article{li2026artreveal,
+  title={{ArtReveal}: Articulated Object Generation with Progressive Updates to Newly Revealed Structure},
+  author={Li, Jim Yun-Jin and Bogenberger, Benjamin and Schl{\"u}ter, Niklas and Schoellig, Angela P},
+  journal={arXiv preprint arXiv:2611.36394},
+  year={2026}
 }
 ```
 
