@@ -7,6 +7,7 @@ photo with part masks, and updates it when a later photo reveals new structure. 
 
 ## News
 
+- **2026-12-05** Released rest-state training code.
 - **2026-12-01** Released the PartNet-Mobility-only rest-state model [`artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only) (ArtReveal-PM in the paper).
 - **2026-11-28** Initial code release: rest-state generation and part masks, with the rest-state model [`artreveal-rest-state-model`](https://huggingface.co/yunjinli/artreveal-rest-state-model) and the [demo](https://huggingface.co/spaces/yunjinli/artreveal) on Hugging Face.
 - **2026-11-26** Paper on [arXiv](https://arxiv.org/abs/2611.36394).
@@ -15,10 +16,13 @@ photo with part masks, and updates it when a later photo reveals new structure. 
 
 - [x] Rest-state generation: inference code and the rest-state models (PartNet-Mobility and RevealTrain, and PartNet-Mobility only)
 - [x] Part masks (automatic with VLM + SAM3)
+- [x] Training code: rest-state generation
+- [x] Data processing toolkit: rest-state generation
 - [ ] Progressive updates from close-up observations: inference code
 - [ ] Final ArtReveal checkpoint
-- [ ] Training code
-- [ ] Data processing toolkit
+- [ ] Training code and data processing toolkit: progressive updates
+- [ ] RevealTrain and RevealBench datasets
+- [ ] Agentic pipeline for building articulated datasets
 
 ## Installation
 
@@ -143,6 +147,66 @@ from left to right. Every stage is cached in `<photo dir>/masks_auto/` (`--redo 
 
 SAM3 ([`facebook/sam3`](https://huggingface.co/facebook/sam3)) and RMBG-2.0 ([`briaai/RMBG-2.0`](https://huggingface.co/briaai/RMBG-2.0)) are gated on Hugging Face: request access once and log in
 with `hf auth login`.
+
+## Training data
+
+The rest-state models train on PartNet-Mobility as preprocessed by [SINGAPO](https://github.com/3dlg-hcvc/singapo), with
+its split (`dataset_toolkits/singapo_pm_split.json` is SINGAPO's `data/data_split.json`). Download its PartNet-Mobility
+data and augmented training data into one folder:
+
+```bash
+SRC=data/singapo_pm
+mkdir -p $SRC
+wget https://aspis.cmpt.sfu.ca/projects/singapo/data/pm.zip                 # ~13 GB
+wget https://aspis.cmpt.sfu.ca/projects/singapo/data/augmented_train.zip    # ~76 GB
+unzip -q pm.zip -d $SRC                 # the category folders
+unzip -q augmented_train.zip -d $SRC    # augmented_data/ and augmented_data_complex/
+```
+
+Then build the training root step by step with Blender 4.x:
+
+```bash
+export BLENDER=/path/to/blender
+SRC=data/singapo_pm; ROOT=data/partnet_mobility; SPLIT=dataset_toolkits/singapo_pm_split.json
+
+# 1. render every object of the split (a cluster can split it into jobs with --rank r --world_size n)
+pixi run python dataset_toolkits/render_object.py --split_file $SPLIT --data_root $SRC --root $ROOT
+
+# 2. voxels, metadata with the split, SS and SLat latents, metadata with the latent columns, parts hidden at rest
+pixi run python dataset_toolkits/voxelize.py --root $ROOT
+pixi run python dataset_toolkits/build_metadata.py --root $ROOT --split_file $SPLIT
+pixi run python dataset_toolkits/encode_ss_latent.py --output_dir $ROOT
+pixi run python dataset_toolkits/encode_slat_latent.py --output_dir $ROOT
+pixi run python dataset_toolkits/build_metadata.py --root $ROOT --split_file $SPLIT
+pixi run python dataset_toolkits/hidden_parts.py --root $ROOT
+```
+
+The rendering skips objects that are already rendered, so it can be rerun after an interruption; it ends with the list
+of objects that failed. The stages, the source format and the options of each script are in
+[`dataset_toolkits/README.md`](dataset_toolkits/README.md).
+
+## Training
+
+Rest-state generation trains in two stages, SS (occupancy of every part) and SLat (part latents and the articulation
+head), each from pretrained weights:
+
+```bash
+# initial weights: TRELLIS's SS flow model with a part-mask embedding, OmniPart's SLat flow model
+pixi run python dataset_toolkits/make_ss_flow_init.py --verify
+pixi run python dataset_toolkits/make_slat_flow_init.py --verify
+
+pixi run train --config configs/artreveal/phase1_ss.json --data_dir data/partnet_mobility --output_dir outputs/phase1_ss ## --num_gpus 4 when on cluster
+pixi run train --config configs/artreveal/phase1_slat.json --data_dir data/partnet_mobility --output_dir outputs/phase1_slat ## --num_gpus 4 when on cluster
+```
+
+Then collect the EMA weights of both runs into a model folder and generate with it:
+
+```bash
+pixi run python scripts/make_model_folder.py --ss_run outputs/phase1_ss --slat_run outputs/phase1_slat --out models/pm
+pixi run artreveal photo.jpg --model models/pm --out out/
+```
+
+With the configs ([SS 40k steps](./configs/artreveal/phase1_ss.json), [SLat 80k steps](./configs/artreveal/phase1_slat.json)) this gives the model [`artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only).
 
 ## Citation
 

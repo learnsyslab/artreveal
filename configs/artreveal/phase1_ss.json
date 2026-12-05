@@ -1,0 +1,84 @@
+{
+    "_comment": "Phase 1 (rest-state generation), SS stage. 4 GPUs x 8 objects. Data: --data_dir data/partnet_mobility. finetune_ckpt: the TRELLIS image SS flow model with the zero-initialized part-mask embedding, written by dataset_toolkits/make_ss_flow_init.py. Run with --output_dir outputs/phase1_ss.",
+    "models": {
+        "denoiser": {
+            "name": "ElasticPartSSFlowModel",
+            "args": {
+                "resolution": 16,
+                "in_channels": 8,
+                "out_channels": 8,
+                "model_channels": 1024,
+                "cond_channels": 1024,
+                "num_blocks": 24,
+                "num_heads": 16,
+                "mlp_ratio": 4,
+                "patch_size": 1,
+                "pe_mode": "ape",
+                "qk_rms_norm": true,
+                "use_fp16": true,
+                "use_checkpoint": false
+            }
+        }
+    },
+    "dataset": {
+        "name": "PartSSDataset",
+        "args": {
+            "latent_model": "ss_enc_conv3d_16l8_fp16",
+            "split": "train",
+            "image_size": 518,
+            "cond_subdir": "renders_cond",
+            "pretrained_ss_dec": "microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16"
+        }
+    },
+    "trainer": {
+        "name": "PartSSTrainer",
+        "args": {
+            "max_steps": 40000,
+            "batch_size_per_gpu": 8,
+            "batch_split": 1,
+            "optimizer": {
+                "name": "AdamW",
+                "args": {
+                    "lr": 0.0001,
+                    "weight_decay": 0.0
+                }
+            },
+            "ema_rate": [
+                0.9999
+            ],
+            "fp16_mode": "inflat_all",
+            "fp16_scale_growth": 0.001,
+            "grad_clip": {
+                "name": "AdaptiveGradClipper",
+                "args": {
+                    "max_norm": 1.0,
+                    "clip_percentile": 95
+                }
+            },
+            "i_print": 100,
+            "i_log": 100,
+            "i_sample": 1000,
+            "i_save": 100,
+            "p_uncond": 0.1,
+            "t_schedule": {
+                "name": "logitNormal",
+                "args": {
+                    "mean": 1.0,
+                    "std": 1.0
+                }
+            },
+            "sigma_min": 1e-05,
+            "image_cond_model": "dinov2_vitl14_reg",
+            "finetune_ckpt": {
+                "denoiser": "ckpts_init/ss_flow_part_init.pt"
+            },
+            "elastic": {
+                "name": "LinearMemoryController",
+                "args": {
+                    "target_ratio": 0.8,
+                    "max_mem_ratio_start": 0.1
+                }
+            }
+        }
+    }
+}
