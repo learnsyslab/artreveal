@@ -2,7 +2,7 @@
 
 [![Project Page](https://img.shields.io/badge/Project-Page-2b6cb0)](https://learnsyslab.github.io/artreveal/) [![arXiv](https://img.shields.io/badge/arXiv-2611.36394-b31b1b)](https://arxiv.org/abs/2611.36394) [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rest--state-ffcc4d)](https://huggingface.co/yunjinli/artreveal-rest-state-model) [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d)](https://huggingface.co/spaces/yunjinli/artreveal)
 
-https://learnsyslab.github.io/artreveal/static/videos/intro_grid.mp4
+https://github.com/user-attachments/assets/884c7afa-ec7a-4bc8-9e72-bd2bd2f1279f
 
 ArtReveal generates an articulated 3D asset (part meshes with textures, joints with types, axes and ranges) from one
 photo with part masks, and updates it when a later photo reveals new structure. The code builds on TRELLIS.
