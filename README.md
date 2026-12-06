@@ -42,6 +42,8 @@ pixi run setup         # once: compiles flash-attn, nvdiffrast, utils3d, diffoct
 
 ## Generation from one photo
 
+Since we compute part mask automatically using VLM + SAM3 (see [here](./examples/real/README.md)), please make sure you login to claude or codex before running the script.
+
 ```bash
 pixi run artreveal photo.jpg --out out/     # part masks -> articulated asset -> URDF
 pixi run artreveal cond.npz  --out out/     # with your own part masks
@@ -125,28 +127,6 @@ Single-image rest-state generation on the SINGAPO test splits of PartNet-Mobilit
 | [PAct](https://arxiv.org/abs/2602.14965) | 18.65 | 20.53 | 0.82 | 2.82 | 44.19 | 45.91 | 2.91 | 4.51 |
 | **ArtReveal-PM** ([`artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only)) | 15.01 | **16.70** | 0.39 | 1.96 | **32.84** | **35.14** | 1.19 | 2.09 |
 | [ArtReveal](https://arxiv.org/abs/2611.36394) (full model, to be released) | **14.97** | 16.92 | **0.38** | **1.79** | 33.82 | 35.57 | **1.14** | **1.80** |
-
-## Part masks
-
-### Automatic (VLM + SAM3)
-
-```bash
-python examples/real/auto_masks.py --image photo.jpg --out <photo dir> [--vlm claude-cli|anthropic|codex] [--model M]
-# writes <photo dir>/masks_auto/pair_rest/cond.npz (the input of `inference generate`) and masks_auto/overview.png
-```
-
-A vision-language model names the object, its parts and the clutter, SAM3 segments these phrases, three answers of the
-model label every instance by majority vote, and RMBG-2.0 cuts out the object. Part ids: 0 the body, 1..K the parts
-from left to right. Every stage is cached in `<photo dir>/masks_auto/` (`--redo describe,sam3,pick` recomputes it).
-
-| `--vlm` | needs | default model |
-|---|---|---|
-| `claude-cli` (default) | the Claude Code CLI, logged in once (`claude`) | `opus` |
-| `anthropic` | the Anthropic Python SDK (`pip install anthropic`) and `ANTHROPIC_API_KEY` | `claude-opus-5-5` |
-| `codex` | the Codex CLI, logged in once (`codex login`) | the CLI's default |
-
-SAM3 ([`facebook/sam3`](https://huggingface.co/facebook/sam3)) and RMBG-2.0 ([`briaai/RMBG-2.0`](https://huggingface.co/briaai/RMBG-2.0)) are gated on Hugging Face: request access once and log in
-with `hf auth login`.
 
 ## Training data
 
