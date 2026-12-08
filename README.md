@@ -190,6 +190,20 @@ pixi run artreveal photo.jpg --model models/pm --out out/
 
 With the configs ([SS 40k steps](./configs/artreveal/phase1_ss.json), [SLat 80k steps](./configs/artreveal/phase1_slat.json)) this gives the model [`artreveal-rest-state-model-pm-only`](https://huggingface.co/yunjinli/artreveal-rest-state-model-pm-only).
 
+## Acknowledgement
+
+This work was supported through the Bavarian AI Foundation Model Initiative, funded by the Bavarian State Ministry of Science and the Arts (StMWK).
+We acknowledge EuroHPC Joint Undertaking for awarding us access to
+
+- Vega at IZUM, Slovenia
+- Karolina at IT4Innovations, Czech Republic
+- MeluXina at LuxProvide, Luxembourg
+- Leonardo at CINECA, Italy
+- Deucalion GPU at MACC, Portugal
+- Discoverer GPU at SofiaTech, Bulgaria
+
+The code builds on [TRELLIS](https://github.com/microsoft/TRELLIS) and [OmniPart](https://github.com/HKU-MMLab/OmniPart).
+
 ## Citation
 
 ```bibtex
